@@ -34,6 +34,10 @@ import {
     @Column({ name: 'order_id', length: 32 })
     orderId: string;
   
+  @Index({ unique: true })
+  @Column({ name: 'request_id', type: 'varchar', length: 36, nullable: true })
+  requestId: string | null;
+
     @ManyToOne(() => User, (user) => user.orders, { onDelete: 'RESTRICT' })
     user: User;
   

@@ -28,38 +28,6 @@ import {
         true,
       );
   
-      // otp_codes
-      await queryRunner.createTable(
-        new Table({
-          name: 'otp_codes',
-          columns: [
-            { name: 'id', type: 'uuid', isPrimary: true, isGenerated: true, generationStrategy: 'uuid' },
-            { name: 'userId', type: 'uuid' },
-            { name: 'channel', type: 'enum', enum: ['email', 'sms'] },
-            { name: 'code_hash', type: 'varchar' },
-            { name: 'expires_at', type: 'timestamp' },
-            { name: 'used_at', type: 'timestamp', isNullable: true },
-            { name: 'created_at', type: 'timestamp', default: 'now()' },
-          ],
-        }),
-        true,
-      );
-  
-      await queryRunner.createIndex(
-        'otp_codes',
-        new TableIndex({ name: 'IDX_otp_user_expires', columnNames: ['userId', 'expires_at'] }),
-      );
-  
-      await queryRunner.createForeignKey(
-        'otp_codes',
-        new TableForeignKey({
-          columnNames: ['userId'],
-          referencedColumnNames: ['id'],
-          referencedTableName: 'users',
-          onDelete: 'CASCADE',
-        }),
-      );
-  
       // products
       await queryRunner.createTable(
         new Table({
@@ -277,7 +245,6 @@ import {
       await queryRunner.dropTable('carts', true);
       await queryRunner.dropTable('product_variants', true);
       await queryRunner.dropTable('products', true);
-      await queryRunner.dropTable('otp_codes', true);
       await queryRunner.dropTable('users', true);
     }
   }

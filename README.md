@@ -1,3 +1,110 @@
+# Food Ordering System API
+
+NestJS backend for a food ordering platform (users, OTP, products, cart, orders, RBAC, and queue-based order processing).
+
+## Tech Stack
+- NestJS + TypeScript
+- PostgreSQL + TypeORM
+- JWT auth (access + refresh)
+- Redis (OTP storage)
+- RabbitMQ (OTP + order processing)
+
+## Setup
+```bash
+npm install
+```
+
+## Environment
+Create a `.env` in `food-ordering-api/` (example):
+```
+PORT=3000
+NODE_ENV=development
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASS=postgres
+DB_NAME=food_ordering
+
+JWT_SECRET=your_jwt_secret
+REFRESH_TOKEN_TTL_DAYS=7
+
+OTP_TTL_SECONDS=300
+
+RABBITMQ_URL=amqp://guest:guest@localhost:5672
+RABBITMQ_EXCHANGE=otp.exchange
+RABBITMQ_QUEUE=otp.send
+
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+```
+
+## Migrations
+```bash
+npm run migration:run
+```
+
+## Run
+```bash
+npm run start:dev
+```
+
+## Default Admin (migration)
+Migration seeds a default admin:
+- Email: `admin@food.com`
+- Password: `Admin@123`
+
+You can also manually promote a user:
+```
+UPDATE users SET role='admin' WHERE email='you@example.com';
+```
+
+## Auth
+- `POST /auth/signup`
+- `POST /auth/login`
+- `POST /auth/refresh`
+- `POST /otp/request`
+- `POST /otp/verify`
+
+JWT is required for all other routes:
+```
+Authorization: Bearer <accessToken>
+```
+
+## Products (Admin-only)
+- `POST /products`
+- `GET /products`
+- `GET /products/:id`
+- `PATCH /products/:id`
+- `DELETE /products/:id`
+
+## Variants (Admin-only)
+- `POST /products/:productId/variants`
+- `GET /products/:productId/variants`
+- `GET /products/variants/:id`
+- `PATCH /products/variants/:id`
+- `DELETE /products/variants/:id`
+
+## Cart
+- `GET /cart`
+- `POST /cart/items`
+- `PATCH /cart/items/:itemId`
+- `DELETE /cart/items/:itemId`
+- `DELETE /cart/clear`
+
+## Orders
+- `POST /orders` (queues order creation)
+- `GET /orders`
+- `GET /orders/:id`
+
+## Queue-based Order Processing
+`POST /orders` enqueues a job (`orders.create`). Worker creates the order from the active cart.
+
+## Scalability Notes
+- Use RabbitMQ workers for async order processing.
+- Scale API + workers horizontally (Docker/K8s/PM2 cluster).
+- Use DB indexes and pooling to handle high concurrency.
+- Keep long-running tasks in background workers.
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
@@ -27,72 +134,4 @@
 
 ## Project setup
 
-```bash
 $ npm install
-```
-
-## Compile and run the project
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
