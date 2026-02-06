@@ -1,44 +1,48 @@
 import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    CreateDateColumn,
-    UpdateDateColumn,
-    OneToMany,
-  } from 'typeorm';
-  import { OtpCode } from '../../otp/entities/otp-code.entity';
-  import { Cart } from '../../cart/entities/cart.entity';
-  import { Order } from '../../orders/entities/order.entity';
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+} from 'typeorm';
+import { Cart } from '../../cart/entities/cart.entity';
+import { Order } from '../../orders/entities/order.entity';
+
+export enum UserRole {
+  ADMIN = 'admin',
+  USER = 'user',
+}
   
-  @Entity('users')
-  export class User {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+@Entity('users')
+export class User {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
   
-    @Column({ length: 120 })
-    name: string;
+  @Column({ length: 120 })
+  name: string;
   
-    @Column({ length: 160, unique: true, nullable: true })
-    email: string | null;
+  @Column({ type: 'varchar', length: 160, unique: true, nullable: true })
+  email: string | null;
   
-    @Column({ length: 20, unique: true, nullable: true })
-    phone: string | null;
+  @Column({ type: 'varchar', length: 20, unique: true, nullable: true })
+  phone: string | null;
   
-    @Column({ name: 'password_hash', nullable: true })
-    passwordHash: string | null;
+  @Column({ type: 'varchar', name: 'password_hash', nullable: true })
+  passwordHash: string | null;
+
+  @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
+  role: UserRole;
   
-    @OneToMany(() => OtpCode, (otp) => otp.user)
-    otps: OtpCode[];
+  @OneToMany(() => Cart, (cart) => cart.user)
+  carts: Cart[];
   
-    @OneToMany(() => Cart, (cart) => cart.user)
-    carts: Cart[];
+  @OneToMany(() => Order, (order) => order.user)
+  orders: Order[];
   
-    @OneToMany(() => Order, (order) => order.user)
-    orders: Order[];
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
   
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-  
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
-  }
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+}
