@@ -44,6 +44,22 @@ REDIS_PORT=6379
 npm run migration:run
 ```
 
+## Docker Setup (Postgres, Redis, RabbitMQ)
+This repo includes `docker-compose.yml` with required services.
+
+Start services:
+```bash
+docker compose up -d
+```
+
+Stop services:
+```bash
+docker compose down
+```
+
+RabbitMQ UI:
+- http://localhost:15672 (guest/guest)
+
 ## Run
 ```bash
 npm run start:dev
@@ -59,79 +75,45 @@ You can also manually promote a user:
 UPDATE users SET role='admin' WHERE email='you@example.com';
 ```
 
-## Auth
+## Routes
+Public:
 - `POST /auth/signup`
 - `POST /auth/login`
 - `POST /auth/refresh`
 - `POST /otp/request`
 - `POST /otp/verify`
+- `GET /products`
+- `GET /products/:id`
+- `GET /products/:productId/variants`
+- `GET /products/variants/:id`
 
-JWT is required for all other routes:
+JWT required for user and admin routes:
 ```
 Authorization: Bearer <accessToken>
 ```
 
-## Products (Admin-only)
-- `POST /products`
-- `GET /products`
-- `GET /products/:id`
-- `PATCH /products/:id`
-- `DELETE /products/:id`
-
-## Variants (Admin-only)
-- `POST /products/:productId/variants`
-- `GET /products/:productId/variants`
-- `GET /products/variants/:id`
-- `PATCH /products/variants/:id`
-- `DELETE /products/variants/:id`
-
-## Cart
+User-only (JWT required):
 - `GET /cart`
 - `POST /cart/items`
 - `PATCH /cart/items/:itemId`
 - `DELETE /cart/items/:itemId`
 - `DELETE /cart/clear`
-
-## Orders
-- `POST /orders` (queues order creation)
+- `POST /orders`
 - `GET /orders`
 - `GET /orders/:id`
+
+Admin-only (JWT + role=admin):
+- `POST /products`
+- `PATCH /products/:id`
+- `DELETE /products/:id`
+- `POST /products/:productId/variants`
+- `PATCH /products/variants/:id`
+- `DELETE /products/variants/:id`
 
 ## Queue-based Order Processing
 `POST /orders` enqueues a job (`orders.create`). Worker creates the order from the active cart.
 
-## Scalability Notes
-- Use RabbitMQ workers for async order processing.
-- Scale API + workers horizontally (Docker/K8s/PM2 cluster).
-- Use DB indexes and pooling to handle high concurrency.
-- Keep long-running tasks in background workers.
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
-
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
-
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
-
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-$ npm install
+## Scalability Suggestions
+- Horizontal scaling: run multiple API instances behind a load balancer.
+- Database performance: add targeted indexes, use connection pooling, and consider read replicas for read-heavy endpoints.
+- Caching: cache product catalog and other read-heavy responses in Redis to reduce DB load.
